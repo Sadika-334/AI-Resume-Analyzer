@@ -1,0 +1,19 @@
+@'
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Personal files and secrets
+.env
+.env.*
+!.env.example
+backend/uploads/*.pdf
+
+# Build files
+backend/target/
+frontend/dist/
+
+# Logs
+*.log
+'@ | Add-Content .gitignore
