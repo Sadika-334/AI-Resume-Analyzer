@@ -296,8 +296,8 @@ public class GeminiService {
                 // Retrying will not fix it.
 
                 return errorJson(
-                        "Gemini rejected the request. "
-                                + "Please check the request format."
+                    "Gemini HTTP 400: "
+                     + e.getResponseBodyAsString()
                 );
             }
 
