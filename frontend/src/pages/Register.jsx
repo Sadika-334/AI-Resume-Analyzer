@@ -1,43 +1,38 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
 
-function Register() {
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+export default function Register() {
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    // ==============================
-    // VALIDATION
-    // ==============================
-
-    if (!name || !email || !password || !confirmPassword) {
-      alert("Please fill all fields.");
+    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+      alert("Please fill in all fields.");
       return;
     }
 
     if (password !== confirmPassword) {
-      alert("Passwords do not match!");
+      alert("Passwords do not match.");
       return;
     }
 
     if (password.length < 6) {
-      alert("Password must contain at least 6 characters.");
+      alert("Password must be at least 6 characters.");
       return;
     }
 
     try {
       setLoading(true);
-
-      // ==============================
-      // BACKEND REGISTER API
-      // ==============================
 
       const response = await fetch(
         "http://localhost:8080/api/auth/register",
@@ -47,281 +42,239 @@ function Register() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            name: name,
-            email: email,
-            password: password,
+            name: name.trim(),
+            email: email.trim(),
+            password,
           }),
         }
       );
 
-     const data = await response.text();
+      const result = await response.text();
 
-      console.log("Register Response:", data);
-
-      if (!response.ok) {
-        throw new Error(data || "Registration failed.");
+      if (response.ok) {
+        alert(result || "Registration Successful");
+        navigate("/login");
+      } else {
+        alert(result || "Registration failed. Please try again.");
       }
-
-      if (data.trim() !== "Registration Successful") {
-        throw new Error(data || "Registration failed.");
-      }
-
-      alert("Registration Successful! Please sign in.");
-
-      navigate("/login");
     } catch (error) {
-      console.error("Registration Error:", error);
-
-      alert(
-        error.message ||
-        "Backend connection failed!"
-      );
-
+      console.error("Registration error:", error);
+      alert("Unable to connect to the server. Please check your backend.");
     } finally {
       setLoading(false);
     }
   };
 
+  const inputStyle =
+    "w-full rounded-xl border border-purple-100 bg-[#FAF8FF] px-4 py-3.5 text-sm text-[#39245F] outline-none transition placeholder:text-purple-300 focus:border-purple-400 focus:bg-white focus:ring-4 focus:ring-purple-100";
+
   return (
-    <div className="min-h-screen bg-[#050816] text-white flex items-center justify-center px-4 py-10 relative overflow-hidden">
+    <div className="min-h-screen bg-[#F5F0FF] px-4 py-8 md:px-8">
+      {/* Header */}
+      <header className="mx-auto flex max-w-7xl items-center justify-between">
+        <Link to="/" className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#A34DEB] to-[#E34BA8] text-xl font-bold text-white shadow-lg shadow-purple-200">
+            R
+          </div>
+          <div>
+            <h2 className="text-xl font-extrabold text-[#39245F]">
+              ResumeAI
+            </h2>
+            <p className="text-[10px] font-semibold tracking-[3px] text-purple-400">
+              ANALYZER
+            </p>
+          </div>
+        </Link>
 
-      {/* ================= BACKGROUND GLOW ================= */}
+        <p className="text-sm text-[#827493]">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="font-bold text-[#873DE5] hover:text-[#E34BA8]"
+          >
+            Login
+          </Link>
+        </p>
+      </header>
 
-      <div className="absolute top-[-150px] left-[-150px] w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-3xl"></div>
+      {/* Main Content */}
+      <main className="mx-auto grid max-w-6xl items-center gap-12 py-12 lg:grid-cols-2 lg:py-16">
 
-      <div className="absolute bottom-[-150px] right-[-150px] w-[450px] h-[450px] bg-purple-600/10 rounded-full blur-3xl"></div>
-
-      {/* ================= MAIN CARD ================= */}
-
-      <div className="relative w-full max-w-5xl grid md:grid-cols-2 bg-[#0b1222]/95 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-
-        {/* ================= LEFT SIDE ================= */}
-
-        <div className="hidden md:flex flex-col justify-center p-12 bg-gradient-to-br from-cyan-500/10 via-[#0b1222] to-purple-500/10">
-
-          <div className="mb-8">
-
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-2xl font-black shadow-lg shadow-cyan-500/20">
-              AI
-            </div>
-
+        {/* Left Section */}
+        <section className="hidden lg:block">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-purple-100 bg-white px-4 py-2 text-sm font-medium text-[#873DE5] shadow-sm">
+            ✨ AI-Powered Resume Analysis
           </div>
 
-          <h1 className="text-4xl font-black leading-tight">
-
-            Build your future with
-
-            <span className="block bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500 bg-clip-text text-transparent">
-              AI Resume Analyzer
+          <h1 className="max-w-xl text-5xl font-extrabold leading-tight text-[#39245F]">
+            Build Your Future With a
+            <span className="block bg-gradient-to-r from-[#873DE5] to-[#E34BA8] bg-clip-text text-transparent">
+              Better Resume.
             </span>
-
           </h1>
 
-          <p className="text-slate-400 mt-6 text-lg leading-relaxed">
-            Create your account and start analyzing your
-            resume with AI-powered ATS insights.
+          <p className="mt-6 max-w-lg text-lg leading-8 text-[#827493]">
+            Create your account and discover how AI can help improve your
+            resume, identify your skills, and prepare you for your dream job.
           </p>
 
-          {/* FEATURES */}
-
-          <div className="mt-8 space-y-4">
-
-            <div className="flex items-center gap-3">
-
-              <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-                ✓
+          <div className="mt-10 space-y-5">
+            {[
+              ["✓", "AI-powered resume analysis", "Understand your resume performance."],
+              ["✦", "ATS score checking", "Find opportunities to improve your score."],
+              ["↗", "Career improvement insights", "Get useful suggestions for your career."],
+            ].map(([icon, title, description]) => (
+              <div
+                key={title}
+                className="flex items-center gap-4 rounded-2xl border border-purple-100 bg-white/80 p-4 shadow-sm"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-100 to-pink-100 text-xl font-bold text-[#873DE5]">
+                  {icon}
+                </div>
+                <div>
+                  <h3 className="font-bold text-[#39245F]">{title}</h3>
+                  <p className="mt-1 text-sm text-[#92849F]">{description}</p>
+                </div>
               </div>
-
-              <span className="text-slate-300">
-                Personal resume dashboard
-              </span>
-
-            </div>
-
-            <div className="flex items-center gap-3">
-
-              <div className="w-9 h-9 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
-                ✓
-              </div>
-
-              <span className="text-slate-300">
-                AI-powered ATS analysis
-              </span>
-
-            </div>
-
-            <div className="flex items-center gap-3">
-
-              <div className="w-9 h-9 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-                ✓
-              </div>
-
-              <span className="text-slate-300">
-                Save and manage your resumes
-              </span>
-
-            </div>
-
+            ))}
           </div>
 
-        </div>
+          <div className="mt-9 flex items-center gap-3 text-sm font-medium text-[#9A8BA8]">
+            <span className="h-2 w-2 rounded-full bg-[#E34BA8]"></span>
+            Your career journey starts here.
+          </div>
+        </section>
 
-        {/* ================= RIGHT SIDE ================= */}
+        {/* Registration Card */}
+        <section className="mx-auto w-full max-w-lg">
+          <div className="rounded-3xl border border-purple-100 bg-white p-6 shadow-[0_15px_60px_rgba(111,65,160,0.12)] sm:p-9">
 
-        <div className="p-8 md:p-12">
+            <div className="mb-7 text-center">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#873DE5] to-[#E34BA8] text-2xl text-white shadow-lg shadow-purple-200">
+                ✨
+              </div>
 
-          {/* MOBILE LOGO */}
+              <h2 className="text-3xl font-extrabold text-[#39245F]">
+                Create Account
+              </h2>
 
-          <div className="md:hidden flex justify-center mb-8">
-
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-2xl font-black">
-              AI
+              <p className="mt-2 text-sm text-[#92849F]">
+                Join ResumeAI and take the next step in your career.
+              </p>
             </div>
 
-          </div>
+            <form onSubmit={handleRegister} className="space-y-5">
 
-          {/* HEADING */}
+              {/* Full Name */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-[#55436F]">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={inputStyle}
+                  autoComplete="name"
+                />
+              </div>
 
-          <div className="mb-8">
+              {/* Email */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-[#55436F]">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  placeholder="Enter your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={inputStyle}
+                  autoComplete="email"
+                />
+              </div>
 
-            <h2 className="text-3xl font-bold">
-              Create account
-            </h2>
+              {/* Password */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-[#55436F]">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Create a password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className={`${inputStyle} pr-20`}
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#873DE5] hover:text-[#E34BA8]"
+                  >
+                    {showPassword ? "HIDE" : "SHOW"}
+                  </button>
+                </div>
+              </div>
 
-            <p className="text-slate-400 mt-2">
-              Create your account to start analyzing resumes
+              {/* Confirm Password */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-[#55436F]">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showConfirm ? "text" : "password"}
+                    placeholder="Confirm your password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className={`${inputStyle} pr-20`}
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm(!showConfirm)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#873DE5] hover:text-[#E34BA8]"
+                  >
+                    {showConfirm ? "HIDE" : "SHOW"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-xl bg-gradient-to-r from-[#873DE5] to-[#E34BA8] py-4 font-bold text-white shadow-lg shadow-purple-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Creating Account..." : "Create Account →"}
+              </button>
+            </form>
+
+            <div className="my-6 flex items-center gap-3">
+              <div className="h-px flex-1 bg-purple-100"></div>
+              <span className="text-xs text-[#A99BB5]">GET STARTED</span>
+              <div className="h-px flex-1 bg-purple-100"></div>
+            </div>
+
+            <p className="text-center text-sm text-[#92849F]">
+              Already registered?{" "}
+              <Link
+                to="/login"
+                className="font-bold text-[#873DE5] hover:text-[#E34BA8]"
+              >
+                Sign In
+              </Link>
             </p>
-
           </div>
 
-          {/* FORM */}
-
-          <form onSubmit={handleRegister}>
-
-            {/* NAME */}
-
-            <div className="mb-5">
-
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Full Name
-              </label>
-
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter your full name"
-                className="w-full bg-[#070d1b] border border-slate-700 rounded-xl py-3.5 px-4 text-white placeholder-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10 transition"
-              />
-
-            </div>
-
-            {/* EMAIL */}
-
-            <div className="mb-5">
-
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Email Address
-              </label>
-
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full bg-[#070d1b] border border-slate-700 rounded-xl py-3.5 px-4 text-white placeholder-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10 transition"
-              />
-
-            </div>
-
-            {/* PASSWORD */}
-
-            <div className="mb-5">
-
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Password
-              </label>
-
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Create a password"
-                className="w-full bg-[#070d1b] border border-slate-700 rounded-xl py-3.5 px-4 text-white placeholder-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10 transition"
-              />
-
-            </div>
-
-            {/* CONFIRM PASSWORD */}
-
-            <div className="mb-7">
-
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Confirm Password
-              </label>
-
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) =>
-                  setConfirmPassword(e.target.value)
-                }
-                placeholder="Confirm your password"
-                className="w-full bg-[#070d1b] border border-slate-700 rounded-xl py-3.5 px-4 text-white placeholder-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10 transition"
-              />
-
-            </div>
-
-            {/* REGISTER BUTTON */}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-4 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:via-blue-500 hover:to-purple-500 font-bold text-lg shadow-lg shadow-blue-500/20 transition-all duration-300 disabled:opacity-50"
-            >
-
-              {loading
-                ? "Creating Account..."
-                : "Create Account"}
-
-            </button>
-
-          </form>
-
-          {/* LOGIN */}
-
-          <p className="text-center text-slate-400 mt-7">
-
-            Already have an account?
-
-            <Link
-              to="/login"
-              className="ml-2 text-cyan-400 hover:text-cyan-300 font-semibold"
-            >
-              Sign in
-            </Link>
-
+          <p className="mt-5 text-center text-xs text-[#A99BB5]">
+            © 2026 ResumeAI Analyzer. All rights reserved.
           </p>
-
-          {/* HOME */}
-
-          <div className="text-center mt-5">
-
-            <Link
-              to="/"
-              className="text-sm text-slate-500 hover:text-slate-300 transition"
-            >
-              ← Back to Home
-            </Link>
-
-          </div>
-
-        </div>
-
-      </div>
-
+        </section>
+      </main>
     </div>
   );
 }
-
-export default Register;

@@ -11,6 +11,8 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,12 +24,13 @@ public class GeminiService {
     private String apiKey;
 
     private final RestTemplate restTemplate = new RestTemplate();
-
+    private final ObjectMapper objectMapper = new ObjectMapper();
     // =========================================================
     // GEMINI CONFIGURATION
     // =========================================================
 
     private static final String MODEL = "gemini-3.6-flash";
+   
 
     private static final String URL =
             "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -143,15 +146,26 @@ public class GeminiService {
                 }
         );
 
-        Map<String, Object> requestBody =
-                new HashMap<>();
+        Map<String, Object> requestBody = new HashMap<>();
 
-        requestBody.put(
+           requestBody.put(
                 "contents",
                 new Object[]{
-                        content
+                         content
                 }
-        );
+           );
+
+        Map<String, Object> generationConfig = new HashMap<>();
+
+                generationConfig.put(
+                         "responseMimeType",
+                         "application/json"
+                );
+
+                requestBody.put(
+                         "generationConfig",
+                          generationConfig
+                );
 
         // =====================================================
         // HEADERS
@@ -296,8 +310,8 @@ public class GeminiService {
                 // Retrying will not fix it.
 
                 return errorJson(
-                    "Gemini HTTP 400: "
-                     + e.getResponseBodyAsString()
+                   "Gemini HTTP 400: "
+                   + e.getResponseBodyAsString()
                 );
             }
 
