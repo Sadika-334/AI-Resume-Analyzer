@@ -22,7 +22,7 @@ function Login() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:8080/api/auth/login",
+        "https://ai-resume-analyzer-backend-nf2t.onrender.com/api/auth/login",
         {
           method: "POST",
           headers: {

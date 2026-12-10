@@ -14,7 +14,7 @@ function UploadResume() {
     formData.append("file", file);
 
     try {
-      const response = await fetch("http://localhost:8080/api/resume/upload", {
+      const response = await fetch("https://ai-resume-analyzer-backend-nf2t.onrender.com/api/resume/upload", {
         method: "POST",
         body: formData,
       });

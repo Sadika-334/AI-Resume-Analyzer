@@ -35,7 +35,7 @@ export default function Register() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:8080/api/auth/register",
+        "https://ai-resume-analyzer-backend-nf2t.onrender.com/api/auth/register",
         {
           method: "POST",
           headers: {
