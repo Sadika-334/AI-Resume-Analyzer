@@ -1,3 +1,4 @@
+
 package com.aicareer.backend.config;
 
 import org.springframework.context.annotation.Bean;
@@ -19,27 +20,14 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            // Enable CORS
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
-            // Disable CSRF for REST API
             .csrf(csrf -> csrf.disable())
-
-            // No login required for development
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/api/**",
-                    "/",
-                    "/error"
-                ).permitAll()
+                .requestMatchers("/api/**", "/", "/error").permitAll()
                 .anyRequest().permitAll()
             )
-
-            // Do not create server sessions
             .sessionManagement(session ->
-                session.sessionCreationPolicy(
-                    SessionCreationPolicy.STATELESS
-                )
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             );
 
         return http.build();
@@ -48,39 +36,27 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
-        CorsConfiguration configuration =
-                new CorsConfiguration();
+        CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                Arrays.asList(
-                        "http://localhost:5173",
-                        "http://localhost:3000"
-                )
+            Arrays.asList(
+                "http://localhost:5173",
+                "http://localhost:3000",
+                "https://ai-resume-analyzer-ivory-mu.vercel.app"
+            )
         );
 
         configuration.setAllowedMethods(
-                Arrays.asList(
-                        "GET",
-                        "POST",
-                        "PUT",
-                        "DELETE",
-                        "OPTIONS"
-                )
+            Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS")
         );
 
-        configuration.setAllowedHeaders(
-                Arrays.asList("*")
-        );
-
+        configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+            new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration(
-                "/**",
-                configuration
-        );
+        source.registerCorsConfiguration("/**", configuration);
 
         return source;
     }
